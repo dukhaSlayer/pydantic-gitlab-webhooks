@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 from ._common import Issue as BaseIssue
 from ._common import Label
+from ._common import User
 from ._types import Change
 
 
@@ -14,6 +15,9 @@ class Issue(BaseIssue):
 class Changes(BaseModel):
     title: Optional[Change[Optional[str]]] = None
     assignee_ids: Optional[Change[Optional[list[int]]]] = None
+    # On action=update, added/removed assignees also arrive as previous/current
+    # arrays of full user hook attrs.
+    assignees: Optional[Change[list[User]]] = None
     assignee_id: Optional[Change[Optional[int]]] = None
     description: Optional[Change[Optional[str]]] = None
     milestone_id: Optional[Change[Optional[int]]] = None

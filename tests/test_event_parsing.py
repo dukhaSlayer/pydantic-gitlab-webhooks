@@ -42,9 +42,12 @@ FIXTURE_NAMES_AND_EXPECTED_TYPES = {
     "group-update-member": GroupMemberEvent,
     "issue": IssueEvent,
     "issue-comment": IssueNoteEvent,
+    "issue-comment-group-level": IssueNoteEvent,
+    "issue-update-assignees": IssueEvent,
     "job": JobEvent,
     "mr": MergeRequestEvent,
     "mr-comment": MergeRequestNoteEvent,
+    "mr-update-reviewers": MergeRequestEvent,
     "pipeline": PipelineEvent,
     "project-access-token": ProjectAccessTokenEvent,
     "project-create": ProjectEvent,
@@ -56,6 +59,7 @@ FIXTURE_NAMES_AND_EXPECTED_TYPES = {
     "subgroup-remove": SubgroupEvent,
     "tag": TagPushEvent,
     "wiki": WikiPageEvent,
+    "work-item-group-level": IssueEvent,
 }
 
 

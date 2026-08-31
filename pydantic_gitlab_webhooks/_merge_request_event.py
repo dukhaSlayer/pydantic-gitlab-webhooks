@@ -4,7 +4,7 @@ from pydantic import BaseModel
 
 from ._common import Commit, Label
 from ._common import MergeRequest as BaseMergeRequest
-from ._common import User
+from ._common import ReviewerUser, User
 from ._types import Change
 
 
@@ -37,3 +37,8 @@ class Changes(BaseModel):
     draft: Optional[Change[bool]] = None
     assignee: Optional[Change[Optional[User]]] = None
     detailed_merge_status: Optional[Change[str]] = None
+    # On action=update, added/removed assignees and reviewers arrive as
+    # previous/current arrays here (assignees/reviewers picked in the create
+    # form appear only in the event's top-level arrays, not in changes).
+    assignees: Optional[Change[list[User]]] = None
+    reviewers: Optional[Change[list[ReviewerUser]]] = None
