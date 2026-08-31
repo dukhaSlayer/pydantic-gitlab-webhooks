@@ -22,6 +22,7 @@ from ._common import (
     Note,
     Pipeline,
     Project,
+    ReviewerUser,
     Runner,
     Snippet,
     SourcePipeline,
@@ -105,8 +106,10 @@ class _BaseNoteEvent(BaseModel):
     object_kind: Literal["note"]
     event_type: Literal["note"] | Literal["confidential_note"]
     user: User
-    project_id: int
-    project: Project
+    # None for notes on group-level work items (epics), which have no project —
+    # same reasoning as IssueEvent.project.
+    project_id: Optional[int] = None
+    project: Optional[Project] = None
     object_attributes: Note
 
 
@@ -138,7 +141,7 @@ class MergeRequestEvent(BaseModel):
     object_attributes: _merge_request_event.MergeRequest
     labels: Optional[list[Label]] = None
     assignees: Optional[list[User]] = None
-    reviewers: Optional[list[User]] = None
+    reviewers: Optional[list[ReviewerUser]] = None
     changes: Optional[_merge_request_event.Changes] = None
 
 

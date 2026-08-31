@@ -48,7 +48,10 @@ class Note(BaseModel, _TimestampedMixin, _IdentifiableMixin):
     note: str
     noteable_type: str
     author_id: int
-    project_id: int
+    # None for notes on group-level work items (epics), which have no project.
+    project_id: Optional[int] = None
+    # Identifies the discussion (thread) the note belongs to.
+    discussion_id: Optional[str] = None
     line_code: Optional[str]
     commit_id: Optional[str] = None
     noteable_id: Optional[int]
@@ -83,6 +86,18 @@ class User(UserNameAndEmail, _IdentifiableMixin):
     # [1] https://docs.gitlab.com/ee/user/project/integrations/webhook_events.html
     username: Optional[str] = None
     avatar_url: Optional[AnyHttpUrl] = None
+
+
+class ReviewerUser(User):
+    # Reviewer entries on merge request events are user hook attrs enriched with
+    # review-flow state. See "reviewers" in
+    # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/hook_data/merge_request_builder.rb
+    #
+    # state is e.g. "unreviewed", "reviewed", "requested_changes", "approved";
+    # kept as str since GitLab extends the set. re_requested is set when review
+    # was re-requested from this reviewer.
+    state: Optional[str] = None
+    re_requested: Optional[bool] = None
 
 
 class Project(BaseModel, _IdentifiableMixin):
