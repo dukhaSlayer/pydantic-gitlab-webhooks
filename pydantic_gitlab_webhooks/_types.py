@@ -9,14 +9,16 @@ from pydantic.functional_validators import BeforeValidator
 def _parse_datetime(v: str):
     try:
         return dateutil.parser.parse(v)
-    except (dateutil.parser.ParserError, OverflowError) as e:
+    except (dateutil.parser.ParserError, OverflowError, TypeError) as e:
+        # TypeError covers a null value: it must surface as a pydantic
+        # validation error, not escape as a bare TypeError
         raise ValueError(f"Failed to parse timestamp: {e}")
 
 
 def _parse_date(v: str):
     try:
         return dateutil.parser.parse(v).date()
-    except (dateutil.parser.ParserError, OverflowError) as e:
+    except (dateutil.parser.ParserError, OverflowError, TypeError) as e:
         raise ValueError(f"Failed to parse date: {e}")
 
 
