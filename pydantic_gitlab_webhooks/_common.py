@@ -58,6 +58,8 @@ class Note(BaseModel, _TimestampedMixin, _IdentifiableMixin):
     system: bool
     st_diff: Optional[StDiff] = None
     action: Optional[str] = None
+    # e.g. "DiffNote" or "DiscussionNote"; null for plain comments.
+    type: Optional[str] = None
     url: AnyHttpUrl
 
 
@@ -128,6 +130,7 @@ class Issue(BaseModel, _TimestampedMixin, _IdentifiableMixin):
     state: str
     iid: int
     labels: list[Label]
+    url: Optional[AnyHttpUrl] = None
 
 
 class CommitAuthor(BaseModel):
@@ -167,6 +170,7 @@ class MergeRequest(BaseModel, _TimestampedMixin, _IdentifiableMixin):
     draft: bool
     assignee: Optional[User] = None
     detailed_merge_status: str
+    url: Optional[AnyHttpUrl] = None
 
 
 class Snippet(BaseModel, _TimestampedMixin, _IdentifiableMixin):

@@ -60,3 +60,15 @@ def test_group_level_note_has_no_project_but_a_discussion(event_body):
 def test_notes_without_discussion_id_still_parse(event_body):
     event = IssueNoteEvent.model_validate(event_body)
     assert event.object_attributes.discussion_id is None
+
+
+@pytest.mark.parametrize("event_body", ["mr"], indirect=True)
+def test_merge_request_attrs_carry_url(event_body):
+    event = MergeRequestEvent.model_validate(event_body)
+    assert str(event.object_attributes.url) == "http://example.com/diaspora/merge_requests/1"
+
+
+@pytest.mark.parametrize("event_body", ["issue"], indirect=True)
+def test_issue_attrs_carry_url(event_body):
+    event = IssueEvent.model_validate(event_body)
+    assert str(event.object_attributes.url) == "http://example.com/diaspora/issues/23"
