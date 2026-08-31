@@ -44,6 +44,7 @@ __all__ = [
     "IssueEvent",
     "IssueNoteEvent",
     "JobEvent",
+    "MergeRequestEvent",
     "MergeRequestNoteEvent",
     "PipelineEvent",
     "ProjectAccessTokenEvent",
