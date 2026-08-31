@@ -88,6 +88,9 @@ class User(UserNameAndEmail, _IdentifiableMixin):
     # [1] https://docs.gitlab.com/ee/user/project/integrations/webhook_events.html
     username: Optional[str] = None
     avatar_url: Optional[AnyHttpUrl] = None
+    # Unlike other identifiable resources, user hook attrs always carry the id
+    # (user.rb hook_attrs) — narrowed from the mixin's Optional[int].
+    id: int
 
 
 class ReviewerUser(User):
@@ -104,6 +107,9 @@ class ReviewerUser(User):
 
 class Project(BaseModel, _IdentifiableMixin):
     # See "hook_attrs" in https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/project.rb
+    #
+    # Project hook attrs always carry the id — narrowed from the mixin's Optional[int].
+    id: int
     name: str
     description: Optional[str] = None
     web_url: str
