@@ -48,13 +48,22 @@ class Note(BaseModel, _TimestampedMixin, _IdentifiableMixin):
     note: str
     noteable_type: str
     author_id: int
-    project_id: int
+    # None for notes on group-level work items (epics), which have no project.
+    project_id: Optional[int] = None
+    # Identifies the discussion (thread) the note belongs to.
+    discussion_id: Optional[str] = None
     line_code: Optional[str]
     commit_id: Optional[str] = None
     noteable_id: Optional[int]
     system: bool
     st_diff: Optional[StDiff] = None
-    action: Optional[str] = None
+    # Only comment creation and edits produce note hooks; null on GitLab
+    # versions that predate the field.
+    action: Optional[Literal["create", "update"]] = None
+    # The note's STI subtype: DiffNote (comment on a diff line), DiscussionNote
+    # (resolvable thread comment), LegacyDiffNote (pre-9.x diff comments, still
+    # present in old data); null for plain comments.
+    type: Optional[Literal["DiffNote", "DiscussionNote", "LegacyDiffNote"]] = None
     url: AnyHttpUrl
 
 
@@ -85,6 +94,26 @@ class User(UserNameAndEmail, _IdentifiableMixin):
     avatar_url: Optional[AnyHttpUrl] = None
 
 
+class ReviewerUser(User):
+    # Reviewer entries on merge request events are user hook attrs enriched with
+    # review-flow state. See "reviewers" in
+    # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/hook_data/merge_request_builder.rb
+    #
+    # The full state enum from app/models/concerns/merge_request_reviewer_state.rb.
+    # re_requested is set when review was re-requested from this reviewer.
+    state: Optional[
+        Literal[
+            "unreviewed",
+            "reviewed",
+            "requested_changes",
+            "approved",
+            "unapproved",
+            "review_started",
+        ]
+    ] = None
+    re_requested: Optional[bool] = None
+
+
 class Project(BaseModel, _IdentifiableMixin):
     # See "hook_attrs" in https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/project.rb
     name: str
@@ -96,7 +125,8 @@ class Project(BaseModel, _IdentifiableMixin):
     namespace: str
     visibility_level: int
     path_with_namespace: str
-    default_branch: str
+    # null until the first push (issue-only / freshly created projects)
+    default_branch: Optional[str] = None
     ci_config_path: Optional[str] = None
 
 
@@ -113,6 +143,7 @@ class Issue(BaseModel, _TimestampedMixin, _IdentifiableMixin):
     state: str
     iid: int
     labels: list[Label]
+    url: Optional[AnyHttpUrl] = None
 
 
 class CommitAuthor(BaseModel):
@@ -134,7 +165,8 @@ class MergeRequest(BaseModel, _TimestampedMixin, _IdentifiableMixin):
     # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/hook_data/merge_request_builder.rb
     target_branch: str
     source_branch: str
-    source_project_id: int
+    # nullified when the source project (a fork) is deleted
+    source_project_id: Optional[int] = None
     author_id: int
     assignee_id: Optional[int]
     title: Optional[str]
@@ -148,10 +180,13 @@ class MergeRequest(BaseModel, _TimestampedMixin, _IdentifiableMixin):
     labels: list[Label]
     source: Optional[Project]
     target: Optional[Project]
-    last_commit: Commit
+    # null for a diff-less merge request (created empty, or its fork/source
+    # branch deleted): the builder emits diff_head_commit&.hook_attrs
+    last_commit: Optional[Commit] = None
     draft: bool
     assignee: Optional[User] = None
     detailed_merge_status: str
+    url: Optional[AnyHttpUrl] = None
 
 
 class Snippet(BaseModel, _TimestampedMixin, _IdentifiableMixin):
